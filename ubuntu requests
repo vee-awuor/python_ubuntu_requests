@@ -1,0 +1,35 @@
+import os
+import requests
+from urllib.parse import urlparse
+
+def fetch_and_save_image():
+    url = input("Enter the URL of the image: ").strip()
+
+    # Create directory if it doesn't exist
+    directory = "Fetched_Images"
+    os.makedirs(directory, exist_ok=True)
+
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+
+        # Extract filename from URL
+        parsed_url = urlparse(url)
+        filename = os.path.basename(parsed_url.path)
+        if not filename:
+            filename = "downloaded_image.jpg"
+
+        filepath = os.path.join(directory, filename)
+
+        # Save image
+        with open(filepath, 'wb') as f:
+            f.write(response.content)
+
+        print(f"Image saved successfully as '{filepath}'")
+
+    except requests.exceptions.RequestException as e:
+        print("Failed to fetch image. Reason:", e)
+
+if __name__ == "__main__":
+    fetch_and_save_image()
+
